@@ -7,7 +7,7 @@ edition = "2021"
 ark-ff = { version = "0.4"}
 ark-std = { version = "0.4.0"}
 rand = {version = "0.8.5"}
-ark-poly = { version = "0.4"}
+ark-poly = { version = "0.5"}
 ark-serialize = { version = "0.4", features = [ "derive" ] }
 utils = {path = "../utils"}
 de_network = { version = "0.1.0", path = "../de_network"}
