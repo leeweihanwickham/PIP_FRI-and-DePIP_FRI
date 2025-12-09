@@ -23,7 +23,7 @@ rs_merkle = {version = "1.4"}
 print-trace = [ "ark-std/print-trace" ]
 
 [dev-dependencies]
-criterion = "0.4.0"
+criterion = "0.8.1"
 
 [[bench]]
 name = "bench"
