@@ -14,7 +14,7 @@ ark-serialize = { version = "0.4", features = [ "derive" ] }
 utils = {path = "../utils"}
 polyfrim = {path = "../polyfrim"}
 rayon = { version = "1", optional = true }
-ark-ec = { version = "0.4", default-features = false }
+ark-ec = { version = "0.5", default-features = false }
 de_network = { version = "0.1.0", path = "../de_network"}
 structopt = "0.3"
 rs_merkle = {version = "1.4"}
