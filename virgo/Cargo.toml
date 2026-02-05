@@ -16,7 +16,7 @@ polyfrim = {path = "../polyfrim"}
 rayon = { version = "1", optional = true }
 
 [dev-dependencies]
-criterion = "0.4.0"
+criterion = "0.8.2"
 
 [[bench]]
 name = "bench"
