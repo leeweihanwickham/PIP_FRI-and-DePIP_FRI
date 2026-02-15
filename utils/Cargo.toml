@@ -9,7 +9,7 @@ ark-std = { version = "0.4.0"}
 ark-test-curves = { version = "0.4.0", features = ["bls12_381_curve"] }
 num-bigint = {version = "0.4.6"}
 rand = {version = "0.8.5"}
-ark-poly = { version = "0.4"}
+ark-poly = { version = "0.5"}
 ark-serialize = { version = "0.4", features = [ "derive" ] }
 rs_merkle = {version = "1.4"}
 blake3 = "1.3"
