@@ -18,6 +18,8 @@ ark-ec = { version = "0.4", default-features = false }
 
 [dev-dependencies]
 criterion = "0.4.0"
+deepfold = { path = "../deepfold" }
+virgo = { path = "../virgo" }
 
 [features]
 # parallel = ["rayon", "ark-ff/asm"]
@@ -31,4 +33,8 @@ harness = false
 
 [[bench]]
 name = "ext_bench"
+harness = false
+
+[[bench]]
+name = "ext_compare"
 harness = false

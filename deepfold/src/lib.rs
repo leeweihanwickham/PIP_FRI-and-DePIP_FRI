@@ -1,3 +1,4 @@
+pub mod ext_deepfold;
 pub mod prover;
 pub mod verifier;
 

@@ -1,3 +1,4 @@
+pub mod ext_virgo;
 pub mod prover;
 pub mod verifier;
 pub mod test;
