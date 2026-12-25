@@ -85,8 +85,8 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
+    use crate::goldilocks::Goldilocks as Fq;
     use crate::helper::Helper;
-    use ark_test_curves::bls12_381::Fq;
     use rand::{seq::SliceRandom, thread_rng};
 
     fn _get_layer_size(leave_number: usize, leaf_indices: &Vec<usize>) -> (Vec<usize>, usize) {

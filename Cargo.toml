@@ -5,6 +5,7 @@ members = [
   "fri",
   "polyfrim",
   "pip_fri",
+  "pip_kzg",
   "de_pip_fri",
   "virgo",
   "deepfold",

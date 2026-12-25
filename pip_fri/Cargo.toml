@@ -28,3 +28,7 @@ print-trace = [ "ark-std/print-trace" ]
 [[bench]]
 name = "bench"
 harness = false
+
+[[bench]]
+name = "ext_bench"
+harness = false

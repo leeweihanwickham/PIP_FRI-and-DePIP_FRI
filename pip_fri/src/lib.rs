@@ -1,4 +1,5 @@
 // pub mod common;
+pub mod ext_fri;
 pub mod prover;
 pub mod test;
 pub mod verifier;

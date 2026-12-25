@@ -78,6 +78,21 @@ For the final evaluation result of Virgo, it is essential to sum the results fro
 The performance of SNARKs is from two composoble parts: PIOP and PCS.
 We use the open-source code of [Spartan](https://github.com/microsoft/Spartan) and [HyperPlonk](https://www.usenix.org/conference/usenixsecurity25/presentation/guo-yanpei) to obtain their PIOP and PCS performance, and then estimate the SNARKs' performance mannually.
 
+### Extension-Field ($\mathbb{F}_{p^2}$) Challenge Benchmarks for PIP<sub>FRI</sub>
+
+To evaluate 128-bit algebraic/field soundness over the quadratic extension $\mathbb{F}_{p^2} = \mathbb{F}_p[u]/(u^2 - 7)$ (keeping polynomial commitments over the 64-bit Goldilocks base field $\mathbb{F}_p$) across conjectural ($q' = 34$), Johnson-bound ($q' = 67$), and unique-decoding ($q' = 121$) query regimes at $\rho = 1/8$:
+```bash
+cargo bench -p pip_fri --bench ext_bench
+```
+
+### Pairing-Based PIP<sub>KZG</sub> Benchmarks
+
+We provide a minimal, self-contained BN254 implementation of mKZG and PIP<sub>KZG</sub> (Protocol 6 in Appendix C, default $\ell = 16$ shards yielding a $16\times$ SRS reduction) in [`pip_kzg/`](pip_kzg/src):
+```bash
+cargo test -p pip_kzg
+cargo bench -p pip_kzg --bench bench
+```
+
 
 ## Distributed DePIP<sub>FRI</sub> Benchmarks
 
