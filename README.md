@@ -29,6 +29,9 @@ We reduce the polynomial degree stricly by half in each round until a constant.
 - **Others**: 
 We currently do not provide multi-core acceleration.
 
+- **Verifier update**:
+Fixed an omitted round-0 first-fold consistency check in [`de_pip_fri/src/verifier.rs`](de_pip_fri/src/verifier.rs), [`pip_fri/src/verifier.rs`](pip_fri/src/verifier.rs), and [`pip_fri/src/zkverifier.rs`](pip_fri/src/zkverifier.rs) (including the round-0 masking term in `zkverifier.rs`) to match Protocol 3 Step 4(c) and Protocol 5 in the paper.
+
 ## Setup
 
 1. **Install Rust**: Follow the instructions on [Rust Installation](https://www.rust-lang.org/tools/install).
