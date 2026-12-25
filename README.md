@@ -89,6 +89,52 @@ cargo bench -p pip_fri --bench ext_bench
 cargo bench -p pip_fri --bench ext_compare
 ```
 
+### Matched Comparison with Open-Source WHIR (Single-Threaded, `Goldilocks2`, `Blake3`)
+
+To compare PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$) against the open-source [WHIR](https://github.com/WizardOfMenlo/whir) PCS under matched hardware, single-threaded execution, base-field commitment with 128-bit quadratic extension challenges (`Goldilocks2`), hash (`Blake3`), rate ($\rho = 1/8$, `-r 3`), target security (`100` bits), and `PoW = 0` (`-p 0`):
+```bash
+# Inside a clone of WHIR, built with RUSTFLAGS='-C target-cpu=native' cargo build --release --bin main
+for d in 18 20 22; do
+  for fold in 1 4; do
+    for sec in ConjectureList UniqueDecoding; do
+      RAYON_NUM_THREADS=1 taskset -c 0 ./target/release/main \
+        -t PCS -f Goldilocks2 --hash Blake3 -l 100 -p 0 -r 3 \
+        -d $d -i $fold -k $fold --sec $sec --reps 50
+    done
+  done
+  # ProvableList (fold=4) over Goldilocks2 triggers mandatory 22-31+ bit folding PoW;
+  # use Goldilocks3 (192-bit) for zero-PoW ProvableList:
+  RAYON_NUM_THREADS=1 taskset -c 0 ./target/release/main \
+    -t PCS -f Goldilocks3 --hash Blake3 -l 100 -p 0 -r 3 \
+    -d $d -i 4 -k 4 --sec ProvableList --reps 50
+done
+```
+
+Representative single-threaded results on an Intel Xeon 6982P-C (`RUSTFLAGS='-C target-cpu=native'`, `Prover` = Commit + Open):
+
+| Regime (initial $q'$) | $\mu$ | Scheme | Prover | Proof Size | Verifier |
+|---|---:|---|---:|---:|---:|
+| **ConjectureList** ($q'=34$) | 20 | **PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$, 0 PoW)** | **0.81 s** | 170.4 KiB | 1.44 ms |
+| | 20 | WHIR (`fold=1`, `Goldilocks2`) | 7.60 s | 224.5 KiB | 1.50 ms |
+| | 20 | WHIR (`fold=4`, `Goldilocks2`) | 4.50 s | **57.9 KiB** | **0.33 ms** |
+| | 22 | **PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$, 0 PoW)** | **3.69 s** | 222.5 KiB | 1.72 ms |
+| | 22 | WHIR (`fold=1`, `Goldilocks2`) | 32.3 s | 269.6 KiB | 1.80 ms |
+| | 22 | WHIR (`fold=4`, `Goldilocks2`) | 19.6 s | **64.6 KiB** | **0.36 ms** |
+| **ProvableList** ($q'=67$) | 20 | **PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$, 0 PoW)** | **0.81 s** | 282.2 KiB | 2.43 ms |
+| | 20 | WHIR (`fold=1`, `Goldilocks2`, w/ folding PoW) | 8.90 s | 399.6 KiB | 2.70 ms |
+| | 20 | WHIR (`fold=4`, `Goldilocks3`, 0 PoW) | 7.20 s | **126.0 KiB** | **0.91 ms** |
+| | 22 | **PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$, 0 PoW)** | **3.71 s** | 378.2 KiB | 3.05 ms |
+| | 22 | WHIR (`fold=1`, `Goldilocks2`, w/ 29.8b PoW) | 39.7 s | 488.0 KiB | 3.30 ms |
+| | 22 | WHIR (`fold=4`, `Goldilocks3`, 0 PoW) | 31.9 s | **141.4 KiB** | **1.20 ms** |
+| **UniqueDecoding** ($q'=121$, 0 PoW) | 20 | **PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$, 0 PoW)** | **0.81 s** | 456.2 KiB | 3.86 ms |
+| | 20 | WHIR (`fold=1`, `Goldilocks2`, 0 PoW) | 9.50 s | 657.5 KiB | 4.50 ms |
+| | 20 | WHIR (`fold=4`, `Goldilocks2`, 0 PoW) | 4.40 s | **312.6 KiB** | **1.70 ms** |
+| | 22 | **PIP<sub>FRI</sub> ($\mathbb{F}_{p^2}$, 0 PoW)** | **3.71 s** | 608.2 KiB | 4.96 ms |
+| | 22 | WHIR (`fold=1`, `Goldilocks2`, 0 PoW) | 40.3 s | 807.0 KiB | 5.40 ms |
+| | 22 | WHIR (`fold=4`, `Goldilocks2`, 0 PoW) | 19.4 s | **370.0 KiB** | **1.90 ms** |
+
+Note: Both codebases are evaluated using their public Rust implementations (WHIR uses `arkworks` field/NTT primitives while PIP<sub>FRI</sub> uses lightweight custom Goldilocks arithmetic). Under matched 2-way folding (`fold=1`), PIP<sub>FRI</sub> outperforms WHIR on prover time ($8.7\times$–$11.7\times$), proof size, and verifier time; under WHIR's default 16-way folding (`fold=4`), WHIR yields smaller proofs and faster verification while PIP<sub>FRI</sub> retains a $5.0\times$–$5.5\times$ prover speedup ($8.2\times$–$8.9\times$ for zero-PoW `ProvableList`).
+
 ### Pairing-Based PIP<sub>KZG</sub> Benchmarks
 
 We provide a minimal, self-contained BN254 implementation of mKZG and PIP<sub>KZG</sub> (Protocol 6 in Appendix C, default $\ell = 16$ shards yielding a $16\times$ SRS reduction) in [`pip_kzg/`](pip_kzg/src):
