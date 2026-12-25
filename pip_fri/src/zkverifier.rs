@@ -99,10 +99,20 @@ impl<T: PrimeField> ZKVerifier<T> {
             leaf_indices.dedup();
 
             if i == 0 {
-                polynomial_proof.verify_merkle_tree(&leaf_indices, &self.initial_proof);
+                if !polynomial_proof.verify_merkle_tree(&leaf_indices, &self.initial_proof) {
+                    return false;
+                }
             } else {
-                function_proof[i - 1].verify_merkle_tree(&leaf_indices, &self.function_root[i - 1]);
-                folding_proof[i - 1].verify_merkle_tree(&leaf_indices, &self.folding_root[i - 1]);
+                if !function_proof[i - 1]
+                    .verify_merkle_tree(&leaf_indices, &self.function_root[i - 1])
+                {
+                    return false;
+                }
+                if !folding_proof[i - 1]
+                    .verify_merkle_tree(&leaf_indices, &self.folding_root[i - 1])
+                {
+                    return false;
+                }
             }
 
             let last_challenge = if i == 0 {
@@ -161,6 +171,9 @@ impl<T: PrimeField> ZKVerifier<T> {
                         f_x_final += f_x_values[k] * self.combination[k];
                         f_nx_final += f_nx_values[k] * self.combination[k];
                     }
+                    let s_idx = f_x_values.len() - 1;
+                    f_x_final += self.oracle.rlc * f_x_values[s_idx];
+                    f_nx_final += self.oracle.rlc * f_nx_values[s_idx];
                     new_map.insert(*j, f_x_final);
                     new_map.insert(j + domain_size / 2, f_nx_final);
                 }
@@ -199,15 +212,19 @@ impl<T: PrimeField> ZKVerifier<T> {
                     }
                 }
 
-                // verify function_proofs
+                // verify function_proofs (including round i = 0, Protocol 3 Step 4(c))
                 let v = (f_x + f_nx) + self.open_point[i] * (f_x - f_nx) * self.interpolate_cosets[i].element(*j).inverse().unwrap();
+                let two = T::from_u64(2 as u64).unwrap();
                 if i < self.total_round - 1 {
-                    if i != 0 {
-                        assert_eq!(v, function_proof[i].proof_values[j] * T::from_u64(2 as u64).unwrap());
+                    if v != function_proof[i].proof_values[j] * two {
+                        return false;
                     }
                 } else {
-                    assert_eq!(v, (evaluation + self.oracle.rlc * self.evaluation_s.unwrap()) * T::from_u64(2 as u64).unwrap());
-                    assert_eq!(v, self.evaluation.unwrap() * T::from_u64(2 as u64).unwrap());
+                    if v != (evaluation + self.oracle.rlc * self.evaluation_s.unwrap()) * two
+                        || v != self.evaluation.unwrap() * two
+                    {
+                        return false;
+                    }
                 }
             }
         }
